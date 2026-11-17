@@ -778,10 +778,14 @@ public class DocumentService {
     } else {
       val loanHis = documentRepository.getLoanInHistory(req.getYearCurrent(), req.getMonthCurrent(), req.getEmpCode());
       if(loanHis != null){
-          if (loanHis.getLoanBalance() <= 0) {
+          if (loanHis.getLoanBalance_his() <= 0) {
+            if(loanHis.getLoan_time() == loanHis.getInstallment_his()){
+              req.setLoanId(loanHis.getId_his());
+            }else{
               req.setLoanId(null);
+            }
           } else {
-              req.setLoanId(loanHis.getId());
+              req.setLoanId(loanHis.getId_his());
           }
       }else{
           req.setLoanId(null);

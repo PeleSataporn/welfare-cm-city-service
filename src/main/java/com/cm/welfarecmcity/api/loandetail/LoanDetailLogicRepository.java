@@ -108,13 +108,13 @@ public class LoanDetailLogicRepository {
         " SELECT loan_detail_history.installment, loan_detail_history.interest, loan_detail_history.loan_month, loan_detail_history.loan_ordinary, "
             + " loan_detail_history.interest_percent, loan_detail_history.loan_year, loan_detail_history.loan_balance, loan.loan_value, loan.loan_no "
             + " FROM loan_detail_history JOIN loan ON loan_detail_history.loan_id = loan.id "
-            + " WHERE loan_detail_history.deleted = FALSE ");
+            + " WHERE loan_detail_history.deleted = FALSE AND loan_detail_history.active = TRUE ");
     sql.append(" AND loan_detail_history.loan_id = ").append(loanId).append(" UNION ALL ");
     sql.append(
         " SELECT loan_detail.installment, loan_detail.interest, loan_detail.loan_month, loan_detail.loan_ordinary, "
             + " loan_detail.interest_percent, loan_detail.loan_year, loan_detail.loan_balance, loan.loan_value, loan.loan_no "
             + " FROM loan_detail JOIN loan ON loan_detail.loan_id = loan.id "
-            + " WHERE loan_detail.deleted = FALSE ");
+            + " WHERE loan_detail.deleted = FALSE AND loan_detail.active = TRUE ");
     sql.append(" AND loan_detail.loan_id = ").append(loanId).append(" ");
     sql.append(" ORDER BY loan_year DESC, installment DESC; ");
     return sql;

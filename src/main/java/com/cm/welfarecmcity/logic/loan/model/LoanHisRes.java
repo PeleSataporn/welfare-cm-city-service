@@ -6,6 +6,8 @@ import lombok.Setter;
 @Getter
 @Setter
 public class LoanHisRes {
-  private Long id;
-  private int loanBalance;
+  private Long id_his;
+  private int loanBalance_his;
+  private int installment_his;
+  private int loan_time;
 }

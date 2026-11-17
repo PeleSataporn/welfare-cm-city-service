@@ -1216,12 +1216,14 @@ public class DocumentRepository {
   public LoanHisRes getLoanInHistory(String loanYear, String loanMonth, String employeeCode) {
     String sql = """
         SELECT
-            loan_id AS id,
-            loan_balance AS loanBalance
-        FROM loan_detail_history
-        WHERE loan_year = ?
-          AND loan_month = ?
-          AND employee_code = ?
+            dh.loan_id AS id_his,
+            dh.loan_balance AS loanBalance_his,
+            dh.installment AS installment_his,
+            l.loan_time AS loan_time
+        FROM loan_detail_history dh left join loan l on dh.loan_id = l.id
+        WHERE dh.loan_year = ?
+          AND dh.loan_month = ?
+          AND dh.employee_code = ?
         """;
 
     try {
