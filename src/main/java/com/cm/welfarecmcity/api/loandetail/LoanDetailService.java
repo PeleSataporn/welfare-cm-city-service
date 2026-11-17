@@ -56,7 +56,7 @@ public class LoanDetailService {
   public List<LoanDetailRes> searchLoanDetail(DocumentReq req) {
     val emp = employeeLogicRepository.getEmployeeOfMain(req.getEmpId());
 
-    List<LoanDetailRes> loanDetailHistories = new ArrayList<>();
+    List<LoanDetailRes> loanDetailHistories;
     if (req.getLoanId() != null) {
       loanDetailHistories = loanDetailLogicRepository.getLoanDetailMergeHistory(req.getLoanId());
     } else {
@@ -71,7 +71,7 @@ public class LoanDetailService {
               .values()
               .stream()
               .sorted(Comparator.comparing(LoanHistoryDto::getLoanId).reversed())
-              .collect(Collectors.toList());
+              .toList();
 
       loanDetailHistories =
           loanDetailLogicRepository.getLoanDetailMergeHistory(
@@ -116,7 +116,9 @@ public class LoanDetailService {
       }
     }
 
-    return loanDetailHistories;
+    return loanDetailHistories.stream().filter(h -> h.getInterest() != 0 || h.getLoanBalance() != 0).toList();
+
+    // return loanDetailHistories;
   }
 
   @Transactional

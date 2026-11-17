@@ -39,6 +39,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Collectors;
+
 import lombok.val;
 import net.sf.jasperreports.engine.*;
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource;
@@ -1797,7 +1799,20 @@ public class DocumentService {
     val empData = documentRepository.employeeById(empId);
     if (loanId == null) {
       val loanHistory = loanDetailLogicRepository.LoanDetailHistoryList(empData.getEmployeeCode());
-      loanId = (!loanHistory.isEmpty() ? loanHistory.get(0).getLoanId() : loanId);
+      // loanId = (!loanHistory.isEmpty() ? loanHistory.get(0).getLoanId() : loanId);
+
+      List<LoanHistoryDto> uniqueLoanHistory = loanHistory.stream()
+              .collect(Collectors.toMap(
+                      LoanHistoryDto::getLoanId,
+                      x -> x,
+                      (existing, replacement) -> existing
+              ))
+              .values()
+              .stream()
+              .sorted(Comparator.comparing(LoanHistoryDto::getLoanId).reversed())
+              .toList();
+
+      loanId = (!uniqueLoanHistory.isEmpty() ? uniqueLoanHistory.get(0).getLoanId() : loanId);
     }
     val loanData = documentRepository.loanByIdMergeHistoryOfLoanById(loanId);
 
@@ -1834,6 +1849,8 @@ public class DocumentService {
       }
     }
 
+    loanData.stream().filter(h -> h.getInterest() != 0 && h.getLoanBalance() != 0).toList();
+
     Set<String> seen = new HashSet<>();
     List<DocumentInfoAllLoanEmpRes> result = new ArrayList<>();
     for (DocumentInfoAllLoanEmpRes item : loanData) {
@@ -1843,7 +1860,9 @@ public class DocumentService {
         result.add(item);   // เก็บตามลำดับเดิม
       }
     }
-    return result;
+
+    return result.stream().filter(h -> h.getInterest() != 0 || h.getLoanBalance() != 0).toList();
+    // return result;
     //return loanData;
     //    }
   }
