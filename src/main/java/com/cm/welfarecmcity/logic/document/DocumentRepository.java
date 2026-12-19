@@ -551,7 +551,7 @@ public class DocumentRepository {
       sql.append(" AND (employee.create_date IS NULL OR (YEAR(employee.create_date) != ")
           .append(Integer.parseInt(getYearCurrent) - 543)
           .append(" OR MONTH(employee.create_date) != 12))");
-      sql.append(" AND stock_detail.stock_month = 'พฤศจิกายน'");
+      sql.append(" AND stock_detail.stock_month = 'ตุลาคม'"); // old = พฤศจิกายน, new = ตุลาคม
       sql.append(" AND stock_detail.stock_year = '").append(getYearCurrent).append("'");
     }
     //    if(getYearOld != null){
@@ -601,7 +601,7 @@ public class DocumentRepository {
     }
     if (getYearOld != null) {
       sql.append(" AND stock_detail.stock_year = '").append(getYearOld).append("'");
-      sql.append(" AND stock_detail.stock_month = '").append("ธันวาคม").append("'");
+      sql.append(" AND stock_detail.stock_month in ('").append("ธันวาคม").append("'").append(",").append("'").append("พฤศจิกายน").append("')");
     }
     return sql;
   }
