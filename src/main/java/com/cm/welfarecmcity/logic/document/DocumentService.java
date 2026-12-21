@@ -1980,20 +1980,29 @@ public class DocumentService {
                     res.getEmployeeCode(), null, req.getYearOld());
 
             if (!Objects.requireNonNull(resDividendYearOld).isEmpty()) {
+              double sumMonth11 = 0;
+              double sumMonth12 = 0;
+              double sumMonthTest = 0;
+
               double stockDividendPercent = Double.parseDouble(req.getStockDividendPercent()) / 100;
-              int stockValue = Integer.parseInt(resDividendYearOld.get(0).getStockValue());
-              // int stockAccumulate = Integer.parseInt(resDividendYearOld.get(0).getStockAccumulate()) - stockValue; // old
-              int stockAccumulate = Integer.parseInt(resDividendYearOld.get(0).getStockAccumulate());
-              sumYearOld = (stockAccumulate * stockDividendPercent); // * ((12-0) / 12)
+//            int stockValue = Integer.parseInt(resDividendYearOld.get(0).getStockValue());
+//            int stockAccumulate = Integer.parseInt(resDividendYearOld.get(0).getStockAccumulate()) - stockValue; // old
+              int stockAccumulateM11 = Integer.parseInt(resDividendYearOld.get(0).getStockAccumulate()); // พฤศจิกายน
+              int stockAccumulateM12 = Integer.parseInt(resDividendYearOld.get(1).getStockValue()); // ธันวาคม
+              //sumMonth = (stockAccumulateM11 * stockDividendPercent); // ของเดิมต้องมีเเค่เดือน ธันวาคม
+              sumMonth11 = (stockAccumulateM11 * stockDividendPercent); // เพราะระบบหุ้นสะสมย้อนหลังไป 1 เดือน เลยต้องมีเดือนสุดท้ายคือ พฤศจิกายน
+              sumMonth12 = ((stockAccumulateM12 * stockDividendPercent) * 11 / 12);
+              sumYearOld = (sumMonth11 + sumMonth12); // * ((12-0) / 12)
               BigDecimal roundedValue =
-                  new BigDecimal(sumYearOld).setScale(2, RoundingMode.HALF_UP);
+                      new BigDecimal(sumYearOld).setScale(2, RoundingMode.HALF_UP);
               sumYearOld = roundedValue.doubleValue();
             }
             for (DocumentStockDevidend documentStockDevidend : resDividendYearCurrent) {
               String stockMonth = documentStockDevidend.getStockMonth();
               int monthDifference = 12 - getMonthNumber(stockMonth);
 
-              if (!stockMonth.equalsIgnoreCase("ธันวาคม")) {
+              if (!stockMonth.equalsIgnoreCase("ธันวาคม") && !stockMonth.equalsIgnoreCase("พฤศจิกายน")) {
+                monthDifference = monthDifference - 1; // เพราะหุ้นสะสมเราถอยหลังไป 1 เดือน เลยต้องลบ 1 เพิ่ม
                 double sumMonth = 0;
                 double stockDividendPercent =
                     Double.parseDouble(req.getStockDividendPercent()) / 100;
